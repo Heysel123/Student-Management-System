@@ -1,0 +1,28 @@
+<h1>Students</h1>
+<% if (students.length === 0) { %>
+  <p>No student records found.</p>
+<% } else { %>
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Student ID</th><th>Name</th><th>Email</th>
+        <th>Course</th><th>Year</th><th>Section</th><th>Contact Number</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% students.forEach(student => { %>
+        <tr>
+          <td><%= student.studentId %></td>
+          <td><%= student.name %></td>
+          <td><%= student.email %></td>
+          <td><%= student.course %></td>
+          <td><%= student.year %></td>
+          <td><%= student.section %></td>
+          <td><%= student.contactNumber %></td>
+        </tr>
+      <% }); %>
+    </tbody>
+  </table>
+  </div>
+<% } %>

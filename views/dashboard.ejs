@@ -1,0 +1,24 @@
+<h1>Dashboard</h1>
+
+<h2>Welcome, <%= student.name %></h2>
+
+<div class="stat-grid">
+  <div class="stat">
+    <div class="label">Course</div>
+    <div class="value"><%= student.course %></div>
+  </div>
+  <div class="stat">
+    <div class="label">Year Level</div>
+    <div class="value"><%= student.year %></div>
+  </div>
+  <div class="stat highlight">
+    <div class="label">Total Students</div>
+    <div class="value"><%= totalStudents %></div>
+  </div>
+</div>
+
+<% if (totalStudents > 0) { %>
+  <p class="notice">The system currently has registered students.</p>
+<% } else { %>
+  <p class="notice">No students are registered yet.</p>
+<% } %>

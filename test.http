@@ -1,0 +1,192 @@
+@baseUrl = http://localhost:3443
+@studentId = 6b165611ab4e52dd5587cc06
+@newId = {{createW6.response.body.student._id}}
+
+### TEST 1 Generate JWT (expect 200)
+# @name getToken
+POST {{baseUrl}}/auth/demo-token
+
+@token = Bearer {{getToken.response.body.token}}
+
+### TEST 2 No token (expect 401)
+GET {{baseUrl}}/students
+
+### TEST 3 Invalid token (expect 401)
+GET {{baseUrl}}/students
+Authorization: Bearer this-is-an-invalid-token
+
+### TEST 4 Valid token (expect 200)
+GET {{baseUrl}}/students
+Authorization: {{token}}
+
+### TEST 5a Create (expect 201)
+POST {{baseUrl}}/students
+Content-Type: application/json
+Authorization: {{token}}
+
+{
+  "studentId": "2026-00001",
+  "name": "Juan Dela Cruz",
+  "email": "juan@example.com",
+  "course": "BSIT",
+  "year": 1,
+  "section": "A",
+  "contactNumber": "09123456789"
+}
+
+### TEST 5b Read one (expect 200)
+GET {{baseUrl}}/students/{{studentId}}
+Authorization: {{token}}
+
+### TEST 5c Update (expect 200)
+PUT {{baseUrl}}/students/{{studentId}}
+Content-Type: application/json
+Authorization: {{token}}
+
+{
+  "studentId": "2026-00001",
+  "name": "Juan Dela Cruz Updated",
+  "email": "juan.updated@example.com",
+  "course": "BSIT",
+  "year": 2,
+  "section": "A",
+  "contactNumber": "09123456789"
+}
+
+### TEST 5d Delete (expect 200)
+DELETE {{baseUrl}}/students/{{studentId}}
+Authorization: {{token}}
+
+### ================= WORKSHEET 6 =================
+
+### W6-A1 Create student 2
+POST {{baseUrl}}/students
+Content-Type: application/json
+Authorization: {{token}}
+
+{
+  "studentId": "2026-00002",
+  "name": "Maria Santos",
+  "email": "a2@example.com",
+  "course": "BSIT",
+  "year": 1,
+  "section": "A",
+  "contactNumber": "09123456782"
+}
+
+### W6-A2 Create student 3
+POST {{baseUrl}}/students
+Content-Type: application/json
+Authorization: {{token}}
+
+{
+  "studentId": "2026-00003",
+  "name": "Pedro Reyes",
+  "email": "a3@example.com",
+  "course": "BSIT",
+  "year": 2,
+  "section": "A",
+  "contactNumber": "09123456783"
+}
+
+### W6-A3 Create student 4
+POST {{baseUrl}}/students
+Content-Type: application/json
+Authorization: {{token}}
+
+{
+  "studentId": "2026-00004",
+  "name": "Ana Cruz",
+  "email": "a4@example.com",
+  "course": "BSIT",
+  "year": 3,
+  "section": "B",
+  "contactNumber": "09123456784"
+}
+
+### W6-A4 Create student 5
+POST {{baseUrl}}/students
+Content-Type: application/json
+Authorization: {{token}}
+
+{
+  "studentId": "2026-00005",
+  "name": "Jose Ramos",
+  "email": "a5@example.com",
+  "course": "BSIT",
+  "year": 4,
+  "section": "B",
+  "contactNumber": "09123456785"
+}
+
+### W6-B Cached GET /students (send 3 times, record the ms)
+GET {{baseUrl}}/students
+Authorization: {{token}}
+
+### W6-C Compression check (look for Content-Encoding: gzip in the headers)
+GET {{baseUrl}}/students
+Authorization: {{token}}
+Accept-Encoding: gzip
+
+### W6-D Health check (no token needed)
+GET {{baseUrl}}/health
+
+### W6-E1 Invalidation: GET before POST (fills the cache)
+GET {{baseUrl}}/students
+Authorization: {{token}}
+
+### W6-E2 Invalidation: POST new student
+# @name createW6
+POST {{baseUrl}}/students
+Content-Type: application/json
+Authorization: {{token}}
+
+{
+  "studentId": "2026-00006",
+  "name": "Luis Garcia",
+  "email": "a6@example.com",
+  "course": "BSIT",
+  "year": 1,
+  "section": "C",
+  "contactNumber": "09123456786"
+}
+
+### W6-E3 Invalidation: GET after POST (new student must appear)
+GET {{baseUrl}}/students
+Authorization: {{token}}
+
+### W6-F1 Invalidation: GET before PUT
+GET {{baseUrl}}/students
+Authorization: {{token}}
+
+### W6-F2 Invalidation: PUT update the new student
+PUT {{baseUrl}}/students/{{newId}}
+Content-Type: application/json
+Authorization: {{token}}
+
+{
+  "studentId": "2026-00006",
+  "name": "Luis Garcia UPDATED",
+  "email": "a6@example.com",
+  "course": "BSIT",
+  "year": 2,
+  "section": "C",
+  "contactNumber": "09123456786"
+}
+
+### W6-F3 Invalidation: GET after PUT (name must be UPDATED)
+GET {{baseUrl}}/students
+Authorization: {{token}}
+
+### W6-G1 Invalidation: GET before DELETE
+GET {{baseUrl}}/students
+Authorization: {{token}}
+
+### W6-G2 Invalidation: DELETE the new student
+DELETE {{baseUrl}}/students/{{newId}}
+Authorization: {{token}}
+x-role: admin
+
+### W6-G3 Invalidation: GET after DELETE (student must be gone)
+GET {{baseUrl}}/students
+Authorization: {{token}}

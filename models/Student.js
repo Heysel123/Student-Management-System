@@ -1,0 +1,37 @@
+const mongoose = require('mongoose');
+
+const studentSchema = new mongoose.Schema({
+  // ----- Final challenge fields -----
+  studentId: {
+    type: String, required: true, unique: true, trim: true,
+    match: [/^\d{4}-\d{5}$/, 'Student ID must follow the format YYYY-NNNNN.']
+  },
+  // ----- Core fields (Step 4) -----
+  name: {
+    type: String, required: true, trim: true
+  },
+  email: {
+    type: String, required: true, unique: true,
+    lowercase: true, trim: true
+  },
+  course: {
+    type: String, required: true, trim: true
+  },
+  year: {
+    type: Number, required: true, min: 1, max: 5,
+    validate: {
+      validator: Number.isInteger,
+      message: 'Year must be a whole number.'
+    }
+  },
+  // ----- Final challenge fields -----
+  section: {
+    type: String, required: true, trim: true
+  },
+  contactNumber: {
+    type: String, required: true, trim: true,
+    match: [/^09\d{9}$/, 'Contact number must be 11 digits beginning with 09.']
+  }
+}, { timestamps: true });
+
+module.exports = mongoose.model('Student', studentSchema);
